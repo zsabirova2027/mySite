@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Main page</title>
+    <style>
+        .footer{
+            bottom: 10px;
+            text-align: right;
+
+        }
+        .user {
+            color:powderblue;
+            text-align: right;
+            margin: 10px 0;
+        }
+        .user strong {
+            color: lightskyblue;
+        }
+        .bot {
+            color: salmon;
+            text-align: left;
+            margin: 10px 0;
+        }
+
+        .bot strong {
+            color: lightsalmon;
+        }
+        h1{
+            text-align: center;
+        }
+        #chat{
+            height: 450px;
+            background: black;
+            border: 1px solid;
+            padding: 15px;
+            overflow-y: auto;
+            margin-bottom: 15px;
+        }
+        #message{
+            width: 85%;
+            padding: 15px;
+        }
+        button{
+            padding: 15px 15px;
+        }
+    </style>
+</head>
+<body>
+    <h1>════ AI Friend ════</h1>
+    <p>It can help you with biology exam</p>
+    <div id="chat"></div>
+    <input type="text" id="message" placeholder="Ask anything">
+    <button onclick="sendMessage()">Send</button>
+    <script>
+        async function sendMessage(){
+            let input=document.getElementById("message");
+            let text=input.value.trim();
+            if(text==""){
+                return;
+            }
+            let chat = document.getElementById("chat");
+
+            chat.innerHTML+=`<div class="user"><strong>You: </strong>${text}</div>`;
+            let response=await getBotResponse(text);
+            chat.innerHTML+=`<div class="bot"><strong>Bot: </strong>${response}</div>`;
+            input.value="";
+            chat.scrollTop=chat.scrollHeight;
+        }
+        async function getBotResponse(message){
+            const response=await fetch("http://localhost:8041/chat",{
+                method: "POST", headers:{
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    message:message
+                })
+            });
+            const data=await response.json();
+            return data.reply;
+
+        }
+    </script>
+
+    <div class="footer">
+        <a href="extra.html" target="_blank">Extra page</a>
+    </div>
+    
+</body>
+</html>
